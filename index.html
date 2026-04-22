@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Aplikasi Tugas + Soal ke Excel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f5f5f5;
+  padding: 20px;
+}
+h2 {
+  margin-top: 30px;
+}
+textarea, input {
+  width: 100%;
+  padding: 8px;
+  margin: 5px 0;
+}
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  cursor: pointer;
+}
+.kotak {
+  background: white;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>1. Input Soal</h2>
+<div id="soalContainer"></div>
+<button onclick="tambahSoal()">Tambah Soal</button>
+<button onclick="mulaiJawab()">Lanjut ke Jawaban</button>
+
+<hr>
+
+<h2>2. Jawaban Siswa</h2>
+<div id="jawabanContainer"></div>
+
+<button onclick="downloadExcel()">Download Excel</button>
+
+<script>
+let daftarSoal = [];
+
+function tambahSoal() {
+  let container = document.getElementById("soalContainer");
+
+  let div = document.createElement("div");
+  div.className = "kotak";
+
+  div.innerHTML = `
+    <input type="text" placeholder="Tulis soal di sini">
+  `;
+
+  container.appendChild(div);
+}
+
+function mulaiJawab() {
+  daftarSoal = [];
+  let soalDiv = document.querySelectorAll("#soalContainer input");
+
+  soalDiv.forEach((input, index) => {
+    if (input.value.trim() !== "") {
+      daftarSoal.push(input.value);
+    }
+  });
+
+  let jawabanContainer = document.getElementById("jawabanContainer");
+  jawabanContainer.innerHTML = "";
+
+  daftarSoal.forEach((soal, index) => {
+    let div = document.createElement("div");
+    div.className = "kotak";
+
+    div.innerHTML = `
+      <p><b>Soal ${index + 1}:</b> ${soal}</p>
+      <textarea placeholder="Jawaban..."></textarea>
+    `;
+
+    jawabanContainer.appendChild(div);
+  });
+}
+
+function downloadExcel() {
+  let jawaban = document.querySelectorAll("#jawabanContainer textarea");
+
+  let data = [["No", "Soal", "Jawaban"]];
+
+  daftarSoal.forEach((soal, i) => {
+    let isi = jawaban[i]?.value || "";
+    data.push([i + 1, soal, isi]);
+  });
+
+  let ws = XLSX.utils.aoa_to_sheet(data);
+  let wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Hasil");
+
+  XLSX.writeFile(wb, "hasil_tugas.xlsx");
+}
+</script>
+
+</body>
+</html>
